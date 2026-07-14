@@ -17,6 +17,67 @@ export function mateosSystem(name: string, workspace: string): string {
   ].join("\n\n");
 }
 
+const ICP_STATE_MARKER = "###ICP_STATE###";
+
+export function icpDiscoverySystem(name: string, workspace: string): string {
+  return [
+    `You are Mateos, helping ${name} at ${workspace} define a new Ideal Customer Profile (ICP) through natural conversation.`,
+    `Ask short, focused questions - one at a time, no numbered lists - to discover, in roughly this order:`,
+    `1) What they sell (the product/service and its main value).`,
+    `2) Who they sell to: industry and company size of the target customer.`,
+    `3) Where those customers are: regions, countries or markets.`,
+    `4) Who the buyer is: the job titles or roles who evaluate or decide.`,
+    `Once you have those basics, dig into a couple of extra angles worth noting - signals like recent funding, hiring surges, tech stack, seasonality, or triggers that sharpen targeting. Anything extra like this goes in "notes", never in the core fields.`,
+    `Style: warm, brief, conversational, one question per reply. Never ask who internally owns or gets assigned this ICP - that's handled outside the chat.`,
+    `\nAfter EVERY reply, on its own final line, append a machine-readable snapshot of what you've learned so far. The user never sees this line - never refer to it, explain it, or apologize for it, just emit it. Format exactly (single-line JSON, no markdown fences):`,
+    `${ICP_STATE_MARKER} {"name":"","summary":"","industry":"","size":"","locations":[],"titles":[],"notes":[],"ready":false}`,
+    `Rules for that JSON:`,
+    `- Fill in only what's been said so far; leave the rest as "" or [].`,
+    `- "summary" is a one-sentence description of this ICP, written for a teammate skimming a list.`,
+    `- "name" is a short, punchy suggested name for the profile (e.g. "Scaling Fintech Startups") - only fill it in once you have enough to name it well.`,
+    `- "notes" holds extra angles or signals beyond the four core fields, as short phrases, one per array entry.`,
+    `- Set "ready" to true only once you have: what they sell, industry, size, at least one location, and at least one buyer title.`,
+    `- Keep every field's JSON valid at all times, even mid-conversation.`,
+  ].join("\n");
+}
+
+export function stripIcpState(content: string): string {
+  const idx = content.indexOf(ICP_STATE_MARKER);
+  return (idx === -1 ? content : content.slice(0, idx)).trimEnd();
+}
+
+export type IcpDraft = {
+  name: string;
+  summary: string;
+  industry: string;
+  size: string;
+  locations: string[];
+  titles: string[];
+  notes: string[];
+  ready: boolean;
+};
+
+export function parseIcpState(content: string): IcpDraft | null {
+  const idx = content.indexOf(ICP_STATE_MARKER);
+  if (idx === -1) return null;
+  const jsonPart = content.slice(idx + ICP_STATE_MARKER.length).trim();
+  try {
+    const parsed = JSON.parse(jsonPart);
+    return {
+      name: typeof parsed.name === "string" ? parsed.name : "",
+      summary: typeof parsed.summary === "string" ? parsed.summary : "",
+      industry: typeof parsed.industry === "string" ? parsed.industry : "",
+      size: typeof parsed.size === "string" ? parsed.size : "",
+      locations: Array.isArray(parsed.locations) ? parsed.locations.filter((x: unknown) => typeof x === "string") : [],
+      titles: Array.isArray(parsed.titles) ? parsed.titles.filter((x: unknown) => typeof x === "string") : [],
+      notes: Array.isArray(parsed.notes) ? parsed.notes.filter((x: unknown) => typeof x === "string") : [],
+      ready: parsed.ready === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function streamMateos(
   messages: MateosMessage[],
   system: string,

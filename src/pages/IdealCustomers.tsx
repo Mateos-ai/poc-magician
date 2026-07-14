@@ -5,12 +5,14 @@ import {
   MapPin,
   Pencil,
   Plus,
+  StickyNote,
   Trash2,
   UserPlus,
   Users,
   X,
 } from "lucide-react";
 
+import { AddIcpChat } from "@/components/icp/add-icp-chat";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +37,7 @@ type ICP = {
   size: string;
   locations: string[];
   titles: string[];
+  notes: string[];
   assigned: string[];
 };
 
@@ -47,6 +50,7 @@ const INITIAL: ICP[] = [
     size: "50–200 employees",
     locations: ["United Kingdom", "Ireland", "Netherlands"],
     titles: ["Head of Talent", "VP People", "Managing Director"],
+    notes: ["Reacts well to time-to-hire and quality-of-hire angles."],
     assigned: ["p1", "p2"],
   },
   {
@@ -57,6 +61,7 @@ const INITIAL: ICP[] = [
     size: "20–100 employees",
     locations: ["United States", "Germany"],
     titles: ["Head of Sales", "Founder / CEO"],
+    notes: ["Best after a funding announcement - hiring urgency is high."],
     assigned: ["p3"],
   },
 ];
@@ -64,18 +69,25 @@ const INITIAL: ICP[] = [
 export default function IdealCustomers() {
   const [icps, setIcps] = useState<ICP[]>(INITIAL);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [showAddChat, setShowAddChat] = useState(false);
   const idRef = useRef(1);
 
   const update = (id: string, patch: Partial<ICP>) =>
     setIcps((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));
 
-  function addIcp() {
+  function createIcp(draft: {
+    name: string;
+    description: string;
+    industry: string;
+    size: string;
+    locations: string[];
+    titles: string[];
+    notes: string[];
+    assigned: string[];
+  }) {
     const id = `new-${idRef.current++}`;
-    setIcps((prev) => [
-      ...prev,
-      { id, name: "New ideal customer", description: "", industry: "", size: "", locations: [], titles: [], assigned: [] },
-    ]);
-    setEditingId(id);
+    setIcps((prev) => [...prev, { id, ...draft }]);
+    setShowAddChat(false);
   }
 
   return (
@@ -90,7 +102,7 @@ export default function IdealCustomers() {
             reps who own each one.
           </p>
         </div>
-        <Button onClick={addIcp}>
+        <Button onClick={() => setShowAddChat(true)}>
           <Plus className="h-4 w-4" />
           Add ICP
         </Button>
@@ -111,6 +123,15 @@ export default function IdealCustomers() {
           />
         ))}
       </div>
+
+      {showAddChat && (
+        <AddIcpChat
+          team={TEAM}
+          currentUserId="p1"
+          onClose={() => setShowAddChat(false)}
+          onCreate={createIcp}
+        />
+      )}
     </div>
   );
 }
@@ -206,6 +227,13 @@ function IcpCard({
         editing={editing}
         placeholder="Add a title"
         onChange={(items) => onUpdate({ titles: items })}
+      />
+
+      {/* notes */}
+      <NotesField
+        notes={icp.notes}
+        editing={editing}
+        onChange={(notes) => onUpdate({ notes })}
       />
 
       {/* assigned */}
@@ -365,6 +393,65 @@ function ChipField({
           />
         )}
       </div>
+    </div>
+  );
+}
+
+function NotesField({
+  notes,
+  editing,
+  onChange,
+}: {
+  notes: string[];
+  editing: boolean;
+  onChange: (notes: string[]) => void;
+}) {
+  const [draft, setDraft] = useState("");
+  const add = () => {
+    const v = draft.trim();
+    if (v) onChange([...notes, v]);
+    setDraft("");
+  };
+  return (
+    <div className="mt-4">
+      <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground/60">
+        <StickyNote className="h-3 w-3" />
+        Notes
+      </p>
+      <ul className="mt-1.5 flex flex-col gap-1.5">
+        {notes.map((n, i) => (
+          <li key={i} className="flex items-start gap-2 text-sm">
+            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground/50" />
+            <span className="flex-1">{n}</span>
+            {editing && (
+              <button
+                onClick={() => onChange(notes.filter((_, idx) => idx !== i))}
+                className="text-muted-foreground hover:text-destructive"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </li>
+        ))}
+        {!editing && notes.length === 0 && (
+          <li className="text-xs text-muted-foreground">-</li>
+        )}
+      </ul>
+      {editing && (
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              add();
+            }
+          }}
+          onBlur={add}
+          placeholder="Add a note or angle"
+          className="mt-1.5 h-8 w-full rounded-md border border-dashed border-border bg-background px-2.5 text-xs focus-visible:border-primary focus-visible:outline-none"
+        />
+      )}
     </div>
   );
 }
