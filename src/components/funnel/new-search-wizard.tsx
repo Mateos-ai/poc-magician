@@ -205,9 +205,6 @@ export function NewSearchWizard({ onClose }: { onClose: () => void }) {
               <AnglesPanel target={target} angles={angles} className="hidden sm:flex sm:w-1/2" />
             </div>
             <WizardFooter onBack={() => setStep("pick")}>
-              <Button variant="ghost" onClick={() => setStep("searching")}>
-                Skip
-              </Button>
               <Button onClick={() => setStep("searching")}>
                 <Sparkles className="h-4 w-4" />
                 Start search

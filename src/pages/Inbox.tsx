@@ -89,7 +89,7 @@ function leadHint(lead: Lead): string {
   return `${pending} contact${pending === 1 ? "" : "s"} left to work`;
 }
 
-function leadItem(lead: Lead, primary: boolean): Item {
+function leadItem(lead: Lead): Item {
   return {
     id: lead.id,
     icon: Target,
@@ -99,7 +99,6 @@ function leadItem(lead: Lead, primary: boolean): Item {
     status: "review",
     action: "Review lead",
     actionIcon: ArrowRight,
-    primary,
     to: "/top-funnel",
   };
 }
@@ -109,10 +108,7 @@ export default function Inbox() {
   const { leads } = useFunnel();
 
   // Open funnel leads surface here as live action items, newest first.
-  const leadItems = [...leads]
-    .reverse()
-    .filter(isLeadOpen)
-    .map((lead, i) => leadItem(lead, i === 0));
+  const leadItems = [...leads].reverse().filter(isLeadOpen).map(leadItem);
 
   return (
     <div className="mx-auto w-full max-w-4xl px-5 py-7">
