@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Check,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
+  GalleryHorizontal,
+  List,
   Loader2,
   Mail,
   Phone,
@@ -52,6 +56,8 @@ export default function TopFunnel() {
   const [assignee, setAssignee] = useState("all");
   const [wizardOpen, setWizardOpen] = useState(false);
   const [whyNotLead, setWhyNotLead] = useState<Lead | null>(null);
+  const [singleView, setSingleView] = useState(false);
+  const [cursor, setCursor] = useState(0);
 
   const assignees = [...new Set(leads.map((l) => l.assignee))];
   const byAssignee = leads.filter((l) => assignee === "all" || l.assignee === assignee);
@@ -59,6 +65,10 @@ export default function TopFunnel() {
     TABS.map((t) => [t.key, byAssignee.filter((l) => statusTab(l.status) === t.key).length])
   ) as Record<TabKey, number>;
   const visible = byAssignee.filter((l) => statusTab(l.status) === tab);
+
+  // Keep the single-view cursor valid as leads move between tabs.
+  const idx = Math.min(cursor, Math.max(0, visible.length - 1));
+  const current = visible[idx];
 
   function rejectLead(lead: Lead) {
     markNotFit(lead.id);
@@ -94,7 +104,10 @@ export default function TopFunnel() {
             {TABS.map((t) => (
               <button
                 key={t.key}
-                onClick={() => setTab(t.key)}
+                onClick={() => {
+                  setTab(t.key);
+                  setCursor(0);
+                }}
                 className={cn(
                   "flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-semibold transition-colors",
                   tab === t.key
@@ -114,33 +127,105 @@ export default function TopFunnel() {
               </button>
             ))}
 
-            <select
-              value={assignee}
-              onChange={(e) => setAssignee(e.target.value)}
-              className="ml-auto h-8 rounded-md border border-input bg-background px-2 text-xs font-medium focus-visible:border-primary focus-visible:outline-none"
-            >
-              <option value="all">All assignees</option>
-              {assignees.map((a) => (
-                <option key={a} value={a}>
-                  {personName(a)}
-                </option>
-              ))}
-            </select>
+            <div className="ml-auto flex items-center gap-2">
+              <select
+                value={assignee}
+                onChange={(e) => {
+                  setAssignee(e.target.value);
+                  setCursor(0);
+                }}
+                className="h-8 rounded-md border border-input bg-background px-2 text-xs font-medium focus-visible:border-primary focus-visible:outline-none"
+              >
+                <option value="all">All assignees</option>
+                {assignees.map((a) => (
+                  <option key={a} value={a}>
+                    {personName(a)}
+                  </option>
+                ))}
+              </select>
+
+              {/* list ↔ one-at-a-time view toggle */}
+              <div className="flex rounded-md border border-input bg-background p-0.5">
+                <button
+                  title="List view"
+                  onClick={() => setSingleView(false)}
+                  className={cn(
+                    "flex h-6 w-7 items-center justify-center rounded",
+                    !singleView ? "bg-amber-100 text-amber-800" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <List className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  title="One lead at a time"
+                  onClick={() => {
+                    setSingleView(true);
+                    setCursor(0);
+                  }}
+                  className={cn(
+                    "flex h-6 w-7 items-center justify-center rounded",
+                    singleView ? "bg-amber-100 text-amber-800" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <GalleryHorizontal className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
           </div>
 
-          {/* lead list */}
-          <div className="mt-5 flex flex-col gap-4">
-            {visible.map((lead) => (
-              <LeadCard key={lead.id} lead={lead} onReject={() => rejectLead(lead)} />
-            ))}
-            {visible.length === 0 && (
-              <p className="py-10 text-center text-sm text-muted-foreground">
-                {tab === "in_progress" && "Nothing in progress - start a new search or check the other tabs."}
-                {tab === "done" && "Nothing finished yet - leads land here once every contact is handled."}
-                {tab === "rejected" && "No rejected leads. Anything you turn down shows up here."}
-              </p>
-            )}
-          </div>
+          {/* leads: list, or one at a time */}
+          {singleView && current ? (
+            <div className="mt-5">
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSingleView(false)}
+                  className="text-muted-foreground"
+                >
+                  <List className="h-4 w-4" />
+                  Back to list
+                </Button>
+                <div className="ml-auto flex items-center gap-1.5">
+                  <button
+                    title="Previous lead"
+                    disabled={idx === 0}
+                    onClick={() => setCursor(idx - 1)}
+                    className="flex h-7 w-7 items-center justify-center rounded-md border bg-card text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    {idx + 1} of {visible.length}
+                  </span>
+                  <button
+                    title="Next lead"
+                    disabled={idx >= visible.length - 1}
+                    onClick={() => setCursor(idx + 1)}
+                    className="flex h-7 w-7 items-center justify-center rounded-md border bg-card text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+              <div className="mt-3">
+                <LeadCard key={current.id} lead={current} onReject={() => rejectLead(current)} />
+              </div>
+            </div>
+          ) : (
+            <div className="mt-5 flex flex-col gap-4">
+              {visible.map((lead) => (
+                <LeadCard key={lead.id} lead={lead} onReject={() => rejectLead(lead)} />
+              ))}
+              {visible.length === 0 && (
+                <p className="py-10 text-center text-sm text-muted-foreground">
+                  {tab === "in_progress" && "Nothing in progress - start a new search or check the other tabs."}
+                  {tab === "done" && "Nothing finished yet - leads land here once every contact is handled."}
+                  {tab === "rejected" && "No rejected leads. Anything you turn down shows up here."}
+                </p>
+              )}
+            </div>
+          )}
         </>
       )}
 

@@ -24,7 +24,12 @@ import {
 
 import { Logo } from "@/components/brand/logo";
 import { getProfile } from "@/lib/demo-store";
+import { isLeadOpen, useFunnel } from "@/lib/funnel-store";
 import { cn } from "@/lib/utils";
+
+// The Take Action page always shows this many canned demo items; open funnel
+// leads add to the count.
+export const STATIC_ACTION_COUNT = 3;
 
 type NavItem = {
   to: string;
@@ -46,7 +51,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     title: "Work",
     items: [
-      { to: "/inbox", label: "Take Action", icon: Zap, badge: "4" },
+      { to: "/inbox", label: "Take Action", icon: Zap },
       { to: "/in-progress", label: "In Progress", icon: LoaderCircle },
       { to: "/prepare-day", label: "Prepare My Day", icon: Sun },
     ],
@@ -135,8 +140,13 @@ function NavRow({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
 export default function AppShell() {
   const { workspace, name } = getProfile();
   const { pathname } = useLocation();
+  const { leads } = useFunnel();
   const initials = name.charAt(0).toUpperCase();
   const [collapsed, setCollapsed] = useState(false);
+
+  const actionCount = STATIC_ACTION_COUNT + leads.filter(isLeadOpen).length;
+  const withBadge = (item: NavItem): NavItem =>
+    item.to === "/inbox" ? { ...item, badge: String(actionCount) } : item;
 
   return (
     <div className="flex h-screen overflow-hidden bg-muted/30">
@@ -206,7 +216,7 @@ export default function AppShell() {
                   </span>
                 )}
               {group.items.map((item) => (
-                <NavRow key={item.to} item={item} collapsed={collapsed} />
+                <NavRow key={item.to} item={withBadge(item)} collapsed={collapsed} />
               ))}
             </div>
           ))}

@@ -1,4 +1,4 @@
-import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
  * Session state for the Top Funnel superpower: leads found by searches,
@@ -426,9 +426,37 @@ const LEAD_POOL: LeadSeed[] = [
 
 const BATCH_SIZE = 3;
 
+/** Still needs the user's attention (drives the Take Action page + badge). */
+export const isLeadOpen = (lead: Lead) =>
+  lead.status !== "done" && lead.status !== "rejected";
+
+/* Leads survive reloads via localStorage, same demo-only pattern as
+   demo-store. Counters persist too so restamped ids never collide. */
+const STORAGE_KEY = "mateos-demo-funnel";
+
+type Persisted = { leads: Lead[]; poolCursor: number; idCounter: number };
+
+function loadPersisted(): Persisted {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (Array.isArray(p.leads)) {
+        return {
+          leads: p.leads,
+          poolCursor: typeof p.poolCursor === "number" ? p.poolCursor : p.leads.length,
+          idCounter: typeof p.idCounter === "number" ? p.idCounter : p.leads.length + 1,
+        };
+      }
+    }
+  } catch {
+    /* ignore - demo only */
+  }
+  return { leads: [], poolCursor: 0, idCounter: 1 };
+}
+
 type Ctx = {
   leads: Lead[];
-  hasSearched: boolean;
   addLeadsFromSearch: (icpName: string, assigneeId: string) => void;
   markGoodFit: (leadId: string) => void;
   revealContacts: (leadId: string) => void;
@@ -445,10 +473,25 @@ type Ctx = {
 const FunnelContext = createContext<Ctx | null>(null);
 
 export function FunnelProvider({ children }: { children: ReactNode }) {
-  const [leads, setLeads] = useState<Lead[]>([]);
-  const [hasSearched, setHasSearched] = useState(false);
-  const poolCursor = useRef(0);
-  const idCounter = useRef(1);
+  const [persisted] = useState(loadPersisted);
+  const [leads, setLeads] = useState<Lead[]>(persisted.leads);
+  const poolCursor = useRef(persisted.poolCursor);
+  const idCounter = useRef(persisted.idCounter);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          leads,
+          poolCursor: poolCursor.current,
+          idCounter: idCounter.current,
+        })
+      );
+    } catch {
+      /* ignore - demo only */
+    }
+  }, [leads]);
 
   const addLeadsFromSearch = (icpName: string, assigneeId: string) => {
     const batch: Lead[] = [];
@@ -470,7 +513,6 @@ export function FunnelProvider({ children }: { children: ReactNode }) {
       });
     }
     setLeads((prev) => [...prev, ...batch]);
-    setHasSearched(true);
   };
 
   const setLeadStatus = (leadId: string, status: LeadStatus) =>
@@ -502,7 +544,6 @@ export function FunnelProvider({ children }: { children: ReactNode }) {
     <FunnelContext.Provider
       value={{
         leads,
-        hasSearched,
         addLeadsFromSearch,
         markGoodFit,
         revealContacts,

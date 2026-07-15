@@ -55,8 +55,10 @@ export default defineConfig(({ command, mode }) => {
             }
 
             // The browser only picks an allowlisted key, never a raw model id.
+            // Demo runs everything on Haiku to keep token costs down - point
+            // "default" at a bigger model (e.g. claude-opus-4-8) for quality.
             const MODELS: Record<string, string> = {
-              default: "claude-opus-4-8",
+              default: "claude-haiku-4-5-20251001",
               fast: "claude-haiku-4-5-20251001",
             };
 

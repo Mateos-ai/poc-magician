@@ -14,6 +14,7 @@ import {
   GoogleCalendarLogo,
 } from "@/components/brand/integration-logos";
 import { Button } from "@/components/ui/button";
+import { isLeadOpen, useFunnel, type Lead } from "@/lib/funnel-store";
 import { cn } from "@/lib/utils";
 
 type StatusKey = "review" | "draft" | "task" | "flagged";
@@ -46,18 +47,6 @@ type Item = {
 };
 
 const ITEMS: Item[] = [
-  {
-    id: "leads",
-    icon: Target,
-    tone: "teal",
-    title: "12 new leads ready to review",
-    meta: "Lead-Gen run · found 12 companies like your best customers overnight",
-    status: "review",
-    action: "Review leads",
-    actionIcon: ArrowRight,
-    primary: true,
-    to: "/top-funnel",
-  },
   {
     id: "prep",
     logo: <GoogleCalendarLogo className="h-6 w-6" />,
@@ -92,8 +81,38 @@ const ITEMS: Item[] = [
   },
 ];
 
+// What's left to do on an open lead, for the card subtitle.
+function leadHint(lead: Lead): string {
+  if (lead.status === "reviewing") return "Awaiting your fit decision";
+  if (lead.status === "finding_contacts") return "Finding contacts";
+  const pending = lead.contacts.filter((c) => c.status === "pending").length;
+  return `${pending} contact${pending === 1 ? "" : "s"} left to work`;
+}
+
+function leadItem(lead: Lead, primary: boolean): Item {
+  return {
+    id: lead.id,
+    icon: Target,
+    tone: "teal",
+    title: `Review lead · ${lead.company}`,
+    meta: `${leadHint(lead)} · ${lead.summary}`,
+    status: "review",
+    action: "Review lead",
+    actionIcon: ArrowRight,
+    primary,
+    to: "/top-funnel",
+  };
+}
+
 export default function Inbox() {
   const navigate = useNavigate();
+  const { leads } = useFunnel();
+
+  // Open funnel leads surface here as live action items, newest first.
+  const leadItems = [...leads]
+    .reverse()
+    .filter(isLeadOpen)
+    .map((lead, i) => leadItem(lead, i === 0));
 
   return (
     <div className="mx-auto w-full max-w-4xl px-5 py-7">
@@ -107,7 +126,7 @@ export default function Inbox() {
       </header>
 
       <div className="mt-5 flex flex-col gap-2.5">
-        {ITEMS.map((item) => (
+        {[...leadItems, ...ITEMS].map((item) => (
           <ItemRow
             key={item.id}
             item={item}
