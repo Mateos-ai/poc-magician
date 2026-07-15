@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   Briefcase,
   Check,
@@ -14,79 +14,16 @@ import {
 
 import { AddIcpChat } from "@/components/icp/add-icp-chat";
 import { Button } from "@/components/ui/button";
+import { CURRENT_USER_ID, initials, personName, TEAM, useIcps, type ICP } from "@/lib/icp-store";
 import { cn } from "@/lib/utils";
 
-type Person = { id: string; name: string };
-
-const TEAM: Person[] = [
-  { id: "p1", name: "Alex Carmel" },
-  { id: "p2", name: "Dana Roth" },
-  { id: "p3", name: "Sam Okoro" },
-  { id: "p4", name: "Priya Nair" },
-  { id: "p5", name: "Tom Bennett" },
-];
-const personName = (id: string) => TEAM.find((p) => p.id === id)?.name ?? id;
-const initials = (name: string) =>
-  name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-
-type ICP = {
-  id: string;
-  name: string;
-  description: string;
-  industry: string;
-  size: string;
-  locations: string[];
-  titles: string[];
-  notes: string[];
-  assigned: string[];
-};
-
-const INITIAL: ICP[] = [
-  {
-    id: "icp1",
-    name: "Recruiting & Staffing Firms",
-    description: "Our bread and butter - agencies placing senior roles and hiring fast.",
-    industry: "Recruiting & staffing",
-    size: "50–200 employees",
-    locations: ["United Kingdom", "Ireland", "Netherlands"],
-    titles: ["Head of Talent", "VP People", "Managing Director"],
-    notes: ["Reacts well to time-to-hire and quality-of-hire angles."],
-    assigned: ["p1", "p2"],
-  },
-  {
-    id: "icp2",
-    name: "Scaling Tech Startups",
-    description: "Series A–B software companies building out their first sales team.",
-    industry: "B2B SaaS",
-    size: "20–100 employees",
-    locations: ["United States", "Germany"],
-    titles: ["Head of Sales", "Founder / CEO"],
-    notes: ["Best after a funding announcement - hiring urgency is high."],
-    assigned: ["p3"],
-  },
-];
-
 export default function IdealCustomers() {
-  const [icps, setIcps] = useState<ICP[]>(INITIAL);
+  const { icps, addIcp, updateIcp, removeIcp } = useIcps();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showAddChat, setShowAddChat] = useState(false);
-  const idRef = useRef(1);
 
-  const update = (id: string, patch: Partial<ICP>) =>
-    setIcps((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));
-
-  function createIcp(draft: {
-    name: string;
-    description: string;
-    industry: string;
-    size: string;
-    locations: string[];
-    titles: string[];
-    notes: string[];
-    assigned: string[];
-  }) {
-    const id = `new-${idRef.current++}`;
-    setIcps((prev) => [...prev, { id, ...draft }]);
+  function createIcp(draft: Omit<ICP, "id">) {
+    addIcp(draft);
     setShowAddChat(false);
   }
 
@@ -116,10 +53,10 @@ export default function IdealCustomers() {
             editing={editingId === icp.id}
             onToggleEdit={() => setEditingId((cur) => (cur === icp.id ? null : icp.id))}
             onDelete={() => {
-              setIcps((prev) => prev.filter((i) => i.id !== icp.id));
+              removeIcp(icp.id);
               if (editingId === icp.id) setEditingId(null);
             }}
-            onUpdate={(patch) => update(icp.id, patch)}
+            onUpdate={(patch) => updateIcp(icp.id, patch)}
           />
         ))}
       </div>
@@ -127,7 +64,7 @@ export default function IdealCustomers() {
       {showAddChat && (
         <AddIcpChat
           team={TEAM}
-          currentUserId="p1"
+          currentUserId={CURRENT_USER_ID}
           onClose={() => setShowAddChat(false)}
           onCreate={createIcp}
         />

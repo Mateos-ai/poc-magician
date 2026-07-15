@@ -46,6 +46,7 @@ export default defineConfig(({ command, mode }) => {
             let body: {
               messages?: Anthropic.MessageParam[];
               system?: string;
+              model?: string;
             } = {};
             try {
               body = JSON.parse(raw || "{}");
@@ -53,10 +54,16 @@ export default defineConfig(({ command, mode }) => {
               /* fall through to empty body */
             }
 
+            // The browser only picks an allowlisted key, never a raw model id.
+            const MODELS: Record<string, string> = {
+              default: "claude-opus-4-8",
+              fast: "claude-haiku-4-5-20251001",
+            };
+
             const client = new Anthropic({ apiKey });
             try {
               const stream = client.messages.stream({
-                model: "claude-opus-4-8",
+                model: MODELS[body.model ?? "default"] ?? MODELS.default,
                 max_tokens: 1024,
                 system: body.system,
                 messages: body.messages ?? [],

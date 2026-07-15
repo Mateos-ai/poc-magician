@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { Target, TrendingUp, Trophy } from "lucide-react";
+import { TrendingUp, Trophy } from "lucide-react";
 
 import AppShell from "@/components/app/app-shell";
 import Login from "@/pages/Login";
@@ -18,12 +18,17 @@ import Clients from "@/pages/Clients";
 import Settings from "@/pages/Settings";
 import Workflows from "@/pages/Workflows";
 import Integrations from "@/pages/Integrations";
+import TopFunnel from "@/pages/TopFunnel";
 import ComingSoon from "@/pages/ComingSoon";
+import { FunnelProvider } from "@/lib/funnel-store";
+import { IcpProvider } from "@/lib/icp-store";
 import { InsightsProvider } from "@/lib/insights-store";
 
 export default function App() {
   return (
     <InsightsProvider>
+    <IcpProvider>
+    <FunnelProvider>
       <Routes>
       <Route path="/" element={<Login />} />
       <Route path="/onboarding" element={<Onboarding />} />
@@ -39,16 +44,7 @@ export default function App() {
         <Route path="/projects/:id" element={<ProjectDetail />} />
 
         {/* Superpowers */}
-        <Route
-          path="/top-funnel"
-          element={
-            <ComingSoon
-              icon={Target}
-              title="Top Your Funnel"
-              description="The hero superpower (Lead Gen) - ICP → discover → enrich → score → draft, as a reviewable lead list with a 'why' on every lead."
-            />
-          }
-        />
+        <Route path="/top-funnel" element={<TopFunnel />} />
         <Route
           path="/opportunities"
           element={
@@ -85,6 +81,8 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+    </FunnelProvider>
+    </IcpProvider>
     </InsightsProvider>
   );
 }

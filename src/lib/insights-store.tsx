@@ -86,7 +86,7 @@ type Ctx = {
   confirmInsight: (id: string, text?: string) => void;
   dismissInsight: (id: string) => void;
   runSource: (source: InsightSource) => void;
-  addAssumption: (group: string, text: string) => void;
+  addAssumption: (group: string, text: string, source?: string) => void;
   removeAssumption: (id: string) => void;
 };
 
@@ -123,10 +123,10 @@ export function InsightsProvider({ children }: { children: ReactNode }) {
     setInsights((prev) => (prev.some((i) => i.id === seed.id) ? prev : [seed, ...prev]));
   };
 
-  const addAssumption = (group: string, text: string) =>
+  const addAssumption = (group: string, text: string, source = "You added") =>
     setAssumptions((prev) => [
       ...prev,
-      { id: newId("a"), group, text: text.trim(), source: "You added" },
+      { id: newId("a"), group, text: text.trim(), source },
     ]);
 
   const removeAssumption = (id: string) =>

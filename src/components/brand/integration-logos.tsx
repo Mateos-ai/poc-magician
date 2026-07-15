@@ -136,3 +136,9 @@ export function GrainLogo({ className }: { className?: string }) {
     <img src={base + "grain.png"} alt="Grain" className={cn("object-contain", className)} />
   );
 }
+
+export function MondayLogo({ className }: { className?: string }) {
+  return (
+    <img src={base + "monday.webp"} alt="monday.com" className={cn("object-contain", className)} />
+  );
+}
