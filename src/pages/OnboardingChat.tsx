@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
+import { ChatMarkdown } from "@/components/chat/markdown";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -331,13 +332,13 @@ function MessageRow({
         {message.text && (
           <div
             className={cn(
-              "whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
+              "rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
               isMateos
                 ? "rounded-tl-sm bg-card text-card-foreground shadow-sm"
-                : "rounded-tr-sm bg-secondary text-secondary-foreground"
+                : "whitespace-pre-wrap rounded-tr-sm bg-secondary text-secondary-foreground"
             )}
           >
-            {message.text}
+            {isMateos ? <ChatMarkdown content={message.text} /> : message.text}
           </div>
         )}
         {message.card === "lookup" && <LookupCard answers={answers} />}

@@ -13,6 +13,7 @@ export function mateosSystem(name: string, workspace: string): string {
     `You're helping ${name} at ${workspace}. You help them top their funnel (find new leads), find upsell opportunities in existing accounts, prepare for the day, prep for events and meetings, and think through sales strategy.`,
     `You work on owned surfaces only: you read context and draft messages, but the human always presses send - never claim to have actually sent, emailed, or messaged anyone.`,
     `Style: warm, concise and practical. Lead with the most useful next action, then offer a few concrete options. Prefer short paragraphs or tight bullet lists. Respond directly, with no preamble and no meta-commentary about your reasoning.`,
+    `The chat renders markdown, so use it to structure replies: **bold** for the key points, short bullet or numbered lists, and small headings (###) when a longer reply has sections. Keep formatting light - it should aid skimming, not decorate.`,
     `This is an early demo, so you don't have live access to their real inbox, calendar or CRM yet. When asked for specifics, give a brief, clearly-illustrative example rather than inventing real data.`,
   ].join("\n\n");
 }
@@ -24,7 +25,16 @@ export function mateosSystem(name: string, workspace: string): string {
 
 export function stripStateLine(content: string, marker: string): string {
   const idx = content.indexOf(marker);
-  return (idx === -1 ? content : content.slice(0, idx)).trimEnd();
+  let out = idx === -1 ? content : content.slice(0, idx);
+  // Mid-stream, the marker may have only partially arrived ("###ICP_ST…");
+  // drop any trailing prefix of it so it never flashes in the transcript.
+  for (let len = Math.min(marker.length - 1, out.length); len >= 3; len--) {
+    if (out.endsWith(marker.slice(0, len))) {
+      out = out.slice(0, out.length - len);
+      break;
+    }
+  }
+  return out.trimEnd();
 }
 
 export function parseStateLine<T>(
@@ -45,8 +55,7 @@ const asString = (v: unknown) => (typeof v === "string" ? v : "");
 const asStrings = (v: unknown) =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 
-// Guided-chat transcripts render as plain text, so markdown shows literally.
-const PLAIN_TEXT_RULE = `Write in plain text only - never use markdown like **bold**, headers or bullet asterisks; they render literally here.`;
+const MARKDOWN_RULE = `The chat renders markdown - **bold** and short lists are fine when they help, but keep replies conversational and light on formatting.`;
 
 const stateLineInstruction = (marker: string, shape: string) =>
   [
@@ -65,7 +74,7 @@ export function icpDiscoverySystem(name: string, workspace: string): string {
     `3) Where those customers are: regions, countries or markets.`,
     `4) Who the buyer is: the job titles or roles who evaluate or decide.`,
     `Once you have those basics, dig into a couple of extra angles worth noting - signals like recent funding, hiring surges, tech stack, seasonality, or triggers that sharpen targeting. Anything extra like this goes in "notes", never in the core fields.`,
-    `Style: warm, brief, conversational, one question per reply. ${PLAIN_TEXT_RULE} Never ask who internally owns or gets assigned this ICP - that's handled outside the chat.`,
+    `Style: warm, brief, conversational, one question per reply. ${MARKDOWN_RULE} Never ask who internally owns or gets assigned this ICP - that's handled outside the chat.`,
     stateLineInstruction(
       ICP_STATE_MARKER,
       `{"name":"","summary":"","industry":"","size":"","locations":[],"titles":[],"notes":[],"ready":false}`
@@ -120,7 +129,7 @@ export function anglesSystem(name: string, workspace: string, icpSummary: string
     `You are Mateos, an AI sales co-pilot helping ${name} at ${workspace} sharpen a lead search before it runs.`,
     `The search targets this ideal customer profile:\n${icpSummary}`,
     `Your job: surface fresh ANGLES for this specific search - buying signals, timing triggers, sub-segments, or messaging hooks that would make the search sharper. Think recent funding, hiring spikes, leadership changes, tech-stack hints, seasonality, regulation, expansion news.`,
-    `If the user asks for ideas, propose 2-3 concrete angles tailored to this ICP. If they offer their own, sharpen it into a crisp angle and confirm. Keep replies brief and conversational, one question at a time. ${PLAIN_TEXT_RULE} When the user has nothing more to add, tell them to hit Start search.`,
+    `If the user asks for ideas, propose 2-3 concrete angles tailored to this ICP. If they offer their own, sharpen it into a crisp angle and confirm. Keep replies brief and conversational, one question at a time. ${MARKDOWN_RULE} When the user has nothing more to add, tell them to hit Start search.`,
     stateLineInstruction(ANGLES_STATE_MARKER, `{"angles":[]}`),
     `Rules for that JSON: "angles" holds every angle agreed so far as short phrases (one per entry), including your suggestions the user liked and anything the user contributed. Leave out angles the user rejected.`,
   ].join("\n");
@@ -155,7 +164,7 @@ export function whyNotSystem(
     `You are Mateos, an AI sales co-pilot for ${name} at ${workspace}. ${name} just marked this lead as NOT a good fit:\n${leadSummary}`,
     `Your job: understand why, so future searches improve. Ask short, curious follow-up questions - one at a time - to get concrete reasons (wrong size? wrong industry? bad timing? weak signals? something about the company?).`,
     `Once you have one or two clear reasons, propose saving ONE generalized assumption Mateos should remember (e.g. "Companies under 20 employees are too small - deprioritise them"). Phrase it as a rule for future lead scoring, not about this one company. Tell the user you've drafted it and they can save it with the button below, or keep refining it with you.`,
-    `Keep replies warm and very brief - a sentence or two plus one question. ${PLAIN_TEXT_RULE} Never lecture.`,
+    `Keep replies warm and very brief - a sentence or two plus one question. ${MARKDOWN_RULE} Never lecture.`,
     stateLineInstruction(REJECT_STATE_MARKER, `{"reasons":[],"assumption":null}`),
     `Rules for that JSON:`,
     `- "reasons" collects the concrete reasons heard so far, as short phrases.`,

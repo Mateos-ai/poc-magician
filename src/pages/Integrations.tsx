@@ -14,6 +14,7 @@ import {
   HunterLogo,
   LinkedinLogo,
   LushaLogo,
+  MondayLogo,
   NotionLogo,
   OutlookLogo,
   PipedriveLogo,
@@ -55,6 +56,7 @@ const INTEGRATIONS: Integration[] = [
   { id: "salesforce", name: "Salesforce", desc: "Enterprise CRM.", category: "CRM", node: <SalesforceLogo className="h-7 w-7" /> },
   { id: "pipedrive", name: "Pipedrive", desc: "Pipeline-first CRM for SMBs.", category: "CRM", node: <PipedriveLogo className="h-7 w-7" /> },
   { id: "attio", name: "Attio", desc: "Flexible, modern CRM.", category: "CRM", node: <AttioLogo className="h-7 w-7" /> },
+  { id: "monday", name: "monday.com", desc: "Work OS with a built-in sales CRM.", category: "CRM", node: <MondayLogo className="h-7 w-7" /> },
   { id: "notion", name: "Notion", desc: "Lightweight CRM in your docs.", category: "CRM", node: <NotionLogo className="h-7 w-7" /> },
 
   // Messaging

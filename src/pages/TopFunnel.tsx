@@ -19,7 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 
-import { ApolloLogo, LinkedinLogo, MondayLogo } from "@/components/brand/integration-logos";
+import { ApolloLogo, HubSpotLogo, LinkedinLogo } from "@/components/brand/integration-logos";
 import { NewSearchWizard } from "@/components/funnel/new-search-wizard";
 import { WhyNotChat } from "@/components/funnel/why-not-chat";
 import { Button } from "@/components/ui/button";
@@ -600,7 +600,7 @@ function ContactCard({
           <Button size="sm" onClick={() => onResolve("crm")}>
             <ThumbsUp className="h-3.5 w-3.5" />
             Good fit - add to
-            <MondayLogo className="h-3.5 w-3.5" />
+            <HubSpotLogo className="h-3.5 w-3.5" />
           </Button>
         </div>
       )}
@@ -652,8 +652,8 @@ function ContactCard({
           <span className="flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800">
             <Check className="h-3 w-3" />
             Moved to
-            <MondayLogo className="h-3.5 w-3.5" />
-            monday.com
+            <HubSpotLogo className="h-3.5 w-3.5" />
+            HubSpot
           </span>
         </div>
       )}

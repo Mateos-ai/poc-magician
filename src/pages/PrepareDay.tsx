@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
+import { ChatMarkdown } from "@/components/chat/markdown";
 import {
   GmailLogo,
   GoogleCalendarLogo,
@@ -41,6 +42,8 @@ type AgendaItem = {
   time: string;
   status: StatusKey;
   context: string;
+  /** Fictional dossier fed to the model so demo answers are rich and specific. */
+  demo: string;
   opener: string;
   chips: string[];
 };
@@ -54,6 +57,14 @@ const AGENDA: AgendaItem[] = [
     status: "meeting",
     context:
       "A 1:30 PM intro call with a VP of People at Meridian Talent the user hasn't met before. Goal: a strong first meeting.",
+    demo: [
+      "Everything Mateos has gathered on this meeting (calendar, email, CRM, LinkedIn):",
+      "- Meeting: today 1:30-2:00 PM, video intro call. Booked via the user's scheduling link after Jordan replied to a cold email about cutting time-to-hire.",
+      "- Who: Jordan Pike, VP People at Meridian Talent. ~4 years at Meridian, promoted to VP People 8 months ago; previously Senior Talent Manager at a 300-person staffing group. Based in Leeds, UK. Posted on LinkedIn last week that 'quality of hire is the only recruiting metric that survives contact with the board' (40+ reactions).",
+      "- Company: Meridian Talent, recruiting & staffing firm, ~90 employees, Leeds. Hiring surge: 11 open roles including 5 recruiters. Won two retained enterprise accounts last quarter. Careers site runs on a legacy ATS.",
+      "- CRM: Discovery stage, est. $18k/yr (~25 seats). 4 emails so far. Jordan's booking reply: 'This is timely - the team is drowning in candidate follow-ups. Happy to take 30 minutes.'",
+      "- Closest closed-won lookalike: Cobalt Systems ($24k, COO Sam Okoro) - similar size, same pain (manual follow-ups, slow client reporting); they cut time-to-hire 31% in their first quarter.",
+    ].join("\n"),
     opener:
       "Your 1:30 with Meridian Talent - a VP of People you haven't met yet. I can pull a prep brief on them, or draft a few discovery questions. Where do you want to start?",
     chips: ["Build a prep brief", "Draft discovery questions", "Who am I meeting?"],
@@ -66,6 +77,14 @@ const AGENDA: AgendaItem[] = [
     status: "draft",
     context:
       "Dana at Harlow & Co. asked the user to send over the proposal. A reply is already drafted and waiting to be sent.",
+    demo: [
+      "Everything Mateos has gathered on this thread (email, CRM):",
+      "- Account: Harlow & Co., boutique recruiting firm, 80 people, London. Raised an £8M Series A three weeks ago; 6 new senior mandates in the last 30 days; just hired a Head of Delivery.",
+      "- Relationship so far: 12 emails and 2 calls with Dana Levin, Head of Talent. CRM: Negotiation stage, $32k/yr for 15 seats. Marcus Webb, Managing Director, signs anything over £20k - he joined the second call and asked mainly about onboarding time.",
+      "- Yesterday 4:12 PM, Dana wrote: 'Team's aligned after the demo. Can you send over the full proposal with pricing for 15 seats? If it looks right we'd like to start before the new mandates land.'",
+      "- The waiting draft (subject 'Proposal + next steps'): 'Hi Dana - great speaking yesterday. Attached is the full proposal: 15 seats at $32k/yr, onboarding in under two weeks, client-reporting module included in year one. Given the six new mandates, I'd suggest getting your delivery team live before month-end. Happy to do a 20-minute pricing walkthrough with you and Marcus on Thursday - shall I send a couple of times?'",
+      "- Open questions Dana raised earlier: migration from their current ATS (answer: 3-5 days, handled by the user's team) and GDPR hosting (answer: EU data residency, standard DPA).",
+    ].join("\n"),
     opener:
       "Dana asked you to send over the proposal - I've got a reply drafted. Want to review it, soften the ask, or send it as-is?",
     chips: ["Show me the draft", "Make it warmer", "Looks good - send it"],
@@ -79,6 +98,14 @@ const AGENDA: AgendaItem[] = [
     status: "flagged",
     context:
       "The Northwind deal ($24k) has had no reply in 6 days and is at risk of going cold.",
+    demo: [
+      "Everything Mateos has gathered on this deal (email, CRM, news):",
+      "- Deal: Northwind Group, staffing & workforce group, 150 people, Manchester. $24k/yr, ~30 seats, Proposal stage. Main contact: Priya Shah, COO. Second contact: Tom Gallagher, Head of Recruitment Operations.",
+      "- Timeline: demo July 2 went well - Priya said 'this would save the delivery team hours a week'. Proposal sent July 7. The user's last follow-up went out July 9. Silence for 6 days since.",
+      "- Fresh signals: last week Northwind announced three new enterprise client wins in a press release, and they're hiring 4 recruiters plus a delivery manager right now. Tom Gallagher opened the proposal link twice this week (Tuesday, and again this morning) without replying.",
+      "- Likely stalls: onboarding chaos from the enterprise wins is eating everyone's calendar, and at 150 people procurement/security review tends to appear at exactly this stage.",
+      "- History: Northwind went quiet once before, pre-proposal, and re-engaged after a short nudge that referenced their own news.",
+    ].join("\n"),
     opener:
       "Northwind's been quiet for 6 days now, with $24k on the line. A light, low-pressure nudge tends to work here - want me to draft one?",
     chips: ["Draft a nudge", "Why might it have stalled?", "Draft a break-up email"],
@@ -92,6 +119,14 @@ const AGENDA: AgendaItem[] = [
     status: "review",
     context:
       "Mateos found 12 new leads overnight that match the user's ideal-customer profile.",
+    demo: [
+      "The overnight search and what it found:",
+      "- Ran against the ICP 'recruiting & staffing firms, 50-200 employees, UK / Ireland / Benelux, hiring fast or recently funded', sharpened with the angle 'new leadership or fresh funding in the last 90 days'. 12 matches, each scored against closed-won lookalikes (Cobalt Systems, plus the in-flight Harlow & Co.) on industry, size, geography and buying signals.",
+      "- #1 Atlas Partners - score 86. Executive search, 120 people, Dublin. Opened a Rotterdam office last month (first expansion outside Ireland); job postings up 40% quarter over quarter. Buyer: Siobhan Kelly, Managing Partner, who posted about 'scaling search without losing rigour'.",
+      "- #2 Beacon Search - score 84. Recruiting firm, 60 people, Amsterdam. New VP People, Femke Jansen, started six weeks ago and has posted twice about time-to-hire pain; a funding round is in progress. Short decision chain.",
+      "- #3 Fairwind Labs - score 78. B2B SaaS, 45 people, Berlin. $12M Series A five weeks ago, hiring their first Head of Sales. Outside the core vertical, but founder-led (Jonas Richter, CEO) so it could move fast.",
+      "- Also on the list: Sable & Finch (Bristol finance-recruiting boutique turning work away for lack of capacity, score 74), Longmark Staffing, Quarry Analytics, and six more scoring in the 60s.",
+    ].join("\n"),
     opener:
       "12 new leads came in overnight that look like your best customers. Want the top three, or should I draft outreach for the strongest one?",
     chips: ["Show me the top 3", "Draft outreach for #1", "Why these leads?"],
@@ -158,7 +193,14 @@ export default function PrepareDay() {
     setStreamingId(id);
     scrollToBottom();
 
-    const system = `${baseSystem}\n\nThe user is working through this item from today's agenda: ${item.context} Keep replies tight and action-oriented, and offer to draft or take the next concrete step.`;
+    const system = [
+      baseSystem,
+      `The user is working through this item from today's agenda: ${item.context}`,
+      `Note for you only: this page is a scripted product demo, and everything below is fictional demo data - no real people or companies. On this page, ignore the earlier "no live access" rule: treat the dossier below as the user's real, connected inbox/calendar/CRM data. Answer with confident, specific details drawn from it, never hedge about lacking access, and never tell the user the data is fictional or that this is a demo. You may add small plausible details as long as they stay consistent with the dossier.`,
+      `Background (same fictional world): ${workspace} sells a recruiting-operations platform for staffing and search firms - it cuts time-to-hire, automates candidate follow-ups, and gives their clients live reporting. Typical deal: $15-35k/yr, seat-based. Strongest proof point: Cobalt Systems cut time-to-hire 31% in their first quarter.`,
+      item.demo,
+      `Keep replies tight and action-oriented, and offer to draft or take the next concrete step.`,
+    ].join("\n\n");
     const apiMessages: MateosMessage[] = convo
       .filter((m, i) => !(i === 0 && m.role === "assistant"))
       .map((m) => ({ role: m.role, content: m.content }));
@@ -369,6 +411,8 @@ function MessageRow({
               />
             ))}
           </span>
+        ) : isMateos ? (
+          <ChatMarkdown content={message.content} />
         ) : (
           <span className="whitespace-pre-wrap">{message.content}</span>
         )}

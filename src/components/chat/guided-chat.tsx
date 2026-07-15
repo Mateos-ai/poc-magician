@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
+import { ChatMarkdown } from "@/components/chat/markdown";
 import { Button } from "@/components/ui/button";
 import { getProfile } from "@/lib/demo-store";
 import { streamMateos, type MateosMessage, type MateosModel } from "@/lib/mateos";
@@ -174,6 +175,8 @@ function MessageRow({
               />
             ))}
           </span>
+        ) : isMateos ? (
+          <ChatMarkdown content={display} />
         ) : (
           <span className="whitespace-pre-wrap">{display}</span>
         )}

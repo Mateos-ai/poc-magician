@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
+import { ChatMarkdown } from "@/components/chat/markdown";
 import { Button } from "@/components/ui/button";
 import {
   CARD_INTRO,
@@ -620,6 +621,8 @@ function MessageRow({
               />
             ))}
           </span>
+        ) : isMateos ? (
+          <ChatMarkdown content={message.content} />
         ) : (
           <span className="whitespace-pre-wrap">{message.content}</span>
         )}
